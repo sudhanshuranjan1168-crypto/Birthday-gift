@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 🎉</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  overflow:hidden;
+  background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+  color:white;
+}
+
+/* 🌟 3D SCENE */
+.scene{
+  width:100%;
+  height:100vh;
+  perspective:1200px;
+  position:relative;
+}
+
+/* 🧊 CARDS */
+.card{
+  position:absolute;
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  transition:transform 1s ease;
+}
+
+.card.active{transform:rotateY(0deg);z-index:2;}
+.card.left{transform:rotateY(-180deg);}
+.card.right{transform:rotateY(180deg);}
+
+/* 🟦 BOX */
+.box{
+  width:320px;
+  height:420px;
+  background:rgba(0,0,0,0.35);
+  border-radius:20px;
+  border:2px solid rgba(255,255,255,0.3);
+  box-shadow:0 0 25px rgba(0,0,0,0.5);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:15px;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  backdrop-filter:blur(8px);
+}
+
+button{
+  padding:12px 25px;
+  border:none;
+  border-radius:25px;
+  background:#ff4e50;
+  color:white;
+  margin-top:10px;
+}
+
+/* TITLE */
+.highlight-title{
+  font-size:28px;
+  font-weight:bold;
+  background:linear-gradient(90deg,#fff,#ffd700,#ff4e50,#fff);
+  background-size:300%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:move 4s linear infinite;
+}
+
+@keyframes move{
+  0%{background-position:0;}
+  100%{background-position:300%;}
+}
+
+/* HEARTS */
+.hearts{position:fixed;width:100%;height:100%;z-index:-1;}
+.heart{position:absolute;animation:float 6s linear infinite;}
+@keyframes float{0%{transform:translateY(100vh);}100%{transform:translateY(-10vh);}}
+
+/* SLIDESHOW */
+.slideshow{width:250px;height:250px;position:relative;}
+.slide{position:absolute;width:100%;height:100%;display:none;}
+.slide.active{display:block;}
+
+/* POPUP */
+.popup{
+  position:fixed;
+  top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.7);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+.popup-content{
+  background:#000;
+  padding:20px;
+  border-radius:15px;
+  text-align:center;
+  width:300px;
+}
+
+/* 🧠 MEMORY GAME */
+.memory{
+  width:260px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:15px;
+}
+
+.cardBox{
+  width:70px;
+  height:70px;
+  perspective:600px;
+  cursor:pointer;
+}
+
+.inner{
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:0.6s;
+}
+
+.flipped .inner{
+  transform:rotateY(180deg);
+}
+
+.face{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:26px;
+  backface-visibility:hidden;
+}
+
+.front{
+  background:rgba(255,255,255,0.2);
+  border:2px solid white;
+}
+
+.back{
+  background:#fff;
+  color:#000;
+  transform:rotateY(180deg);
+}
+
+/* NEON */
+.neon-text{
+  font-size:40px;
+  text-shadow:0 0 10px #ff4e50,0 0 30px #ff4e50;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<audio id="bgMusic" loop>
+<source src="https://www.bensound.com/bensound-music/bensound-love.mp3">
+</audio>
+
+<div class="scene">
+
+<!-- PAGE 1 -->
+<div class="card active" id="page1">
+  <div class="box">
+    <h1 class="highlight-title">🎉 Happy Birthday Karan Krishna!</h1>
+    <h2>Start Surprise</h2>
+    <button onclick="nextPage(1)">Open</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="card right" id="page2">
+  <div class="box">
+    <h1 class="highlight-title">💌 Message For You</h1>
+    <h3>😂 Growing older but cooler!</h3>
+    <h3>😂 Another year closer to need a walking stick… but enjoy the sprint! </h3>
+    <div id="typingText"></div>
+    <button onclick="nextPage(2)">Next ➡</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="card right" id="page3">
+  <div class="box">
+    <h1>📸 Birthday boy</h1>
+    <div class="slideshow">
+      <img src="photo1.jpg" class="slide active">
+      <img src="photo2.jpg" class="slide">
+    </div>
+    <button onclick="nextPage(3)">Next 🎉</button>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="card right" id="page4">
+  <div class="box">
+    <h1>🎂 Almost There</h1>
+    <button onclick="nextPage(4)">Final Step 🎁</button>
+  </div>
+</div>
+
+<!-- 🧠 PAGE 5 MEMORY GAME -->
+<div class="card right" id="page5">
+  <div class="box">
+    <h1>🧠 Memory Game</h1>
+    <p>Match all pairs to win 🎯</p>
+
+    <div class="memory" id="memoryBoard"></div>
+
+    <p id="gameText">Find all matches!</p>
+  </div>
+</div>
+
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+<div class="popup-content">
+<h2>🎊 Surprise!</h2>
+<h1 class="neon-text">KARAN</h1>
+<p>Once Again Happy B'day❤️
+  Another year older, but still acting like a kid on full WiFi signal 😂
+</p>
+<p id="countdownText">Closing in 6...</p>
+<button onclick="restartApp()">Restart</button>
+</div>
+</div>
+
+<script>
+let current = 0;
+let cards = document.querySelectorAll(".card");
+
+/* GAME DATA */
+let symbols = ["🎁","🎂","❤️","🎁","🎂","❤️"];
+symbols = symbols.sort(()=>Math.random()-0.5);
+
+let first = null;
+let second = null;
+let lock = false;
+let matched = 0;
+
+/* PAGE SWITCH */
+function nextPage(i){
+  cards[current].classList.remove("active");
+  cards[current].classList.add("left");
+
+  current = i;
+  cards[current].classList.remove("right");
+  cards[current].classList.add("active");
+
+  bgMusic.play();
+  confetti({particleCount:200,spread:100});
+
+  startTyping();
+
+  if(i === 4){
+    loadGame();
+  }
+}
+
+/* LOAD GAME */
+function loadGame(){
+let board = document.getElementById("memoryBoard");
+board.innerHTML = "";
+
+symbols.forEach(sym=>{
+let card = document.createElement("div");
+card.className="cardBox";
+
+card.innerHTML=`
+<div class="inner">
+<div class="face front">?</div>
+<div class="face back">${sym}</div>
+</div>
+`;
+
+card.dataset.value = sym;
+card.onclick = ()=>flip(card);
+
+board.appendChild(card);
+});
+}
+
+/* FLIP LOGIC */
+function flip(card){
+if(lock || card.classList.contains("flipped")) return;
+
+card.classList.add("flipped");
+
+if(!first){
+first = card;
+return;
+}
+
+second = card;
+lock = true;
+
+if(first.dataset.value === second.dataset.value){
+matched += 2;
+reset();
+
+if(matched === symbols.length){
+document.getElementById("gameText").innerText="🎉 You Win!";
+confetti({particleCount:400,spread:140});
+setTimeout(()=>showPopup(),1200);
+}
+}else{
+setTimeout(()=>{
+first.classList.remove("flipped");
+second.classList.remove("flipped");
+reset();
+},800);
+}
+}
+
+function reset(){
+first=null;
+second=null;
+lock=false;
+}
+
+/* TYPING */
+let msg="Happy Birthday Karan! 🎉";
+function startTyping(){
+let el=document.getElementById("typingText");
+if(!el.innerHTML){
+let i=0;
+(function type(){
+if(i<msg.length){
+el.innerHTML+=msg[i++];
+setTimeout(type,40);
+}})();
+}
+}
+
+/* HEARTS */
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+h.style.left=Math.random()*100+"vw";
+document.getElementById("hearts").appendChild(h);
+setTimeout(()=>h.remove(),6000);
+},300);
+
+/* SLIDESHOW */
+let slides=document.querySelectorAll(".slide");
+let index=0;
+setInterval(()=>{
+slides.forEach(s=>s.classList.remove("active"));
+index=(index+1)%slides.length;
+slides[index].classList.add("active");
+},1200);
+
+/* POPUP */
+function showPopup(){
+document.getElementById("popup").style.display="flex";
+confetti({particleCount:300,spread:120});
+
+let t=6;
+let cd=document.getElementById("countdownText");
+
+let int=setInterval(()=>{
+t--;
+cd.innerText="Closing in "+t+"...";
+if(t<=0){
+clearInterval(int);
+document.getElementById("popup").style.display="none";
+}
+},1000);
+}
+
+/* RESTART */
+function restartApp(){
+location.reload();
+}
+</script>
+
+</body>
+</html>
